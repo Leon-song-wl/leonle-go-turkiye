@@ -291,13 +291,51 @@ em{font-style:italic}
 .dt-day{font-size:13px;font-weight:600;border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);padding:9px 14px;border-radius:11px;cursor:pointer}
 .dt-day.on{background:var(--coral);border-color:var(--coral);color:#fff}
 .dt-day.stayon{background:var(--indigo);border-color:var(--indigo);color:#fff}
+/* ===== trip overview ===== */
+.ov-hero{position:relative;overflow:hidden;height:236px;background:linear-gradient(150deg,#14304f 0%,#1f5e6e 40%,#2b7d86 64%,#c25b54 100%)}
+.ov-hero-bg{position:absolute;inset:0;background:radial-gradient(420px 230px at 82% -12%,rgba(246,168,63,.5),transparent 60%),radial-gradient(360px 220px at 2% 112%,rgba(55,182,196,.55),transparent 60%)}
+.ov-copy{position:absolute;left:20px;right:20px;bottom:26px;z-index:2;color:#fff}
+.ov-copy .eyebrow{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#ffe6b8;font-weight:600;margin-bottom:8px;text-shadow:0 1px 8px rgba(15,20,40,.4)}
+.ov-copy h1{font-family:var(--disp);font-weight:600;font-size:30px;line-height:1.07;letter-spacing:-.01em;text-shadow:0 2px 18px rgba(15,15,40,.45)}
+.ov-copy h1 em{color:#ffd9cf}
+.ov-copy .sub{font-size:13px;color:rgba(255,255,255,.86);margin-top:10px;max-width:325px;line-height:1.5;text-shadow:0 1px 10px rgba(15,15,40,.4)}
+.ov-body{padding:18px 14px 42px}
+.chapter{position:relative;border-radius:18px;padding:16px;margin-bottom:12px;cursor:pointer;color:#fff;overflow:hidden;background:linear-gradient(140deg,var(--g1),var(--g2));box-shadow:0 14px 32px -18px rgba(20,15,40,.6);transition:transform .14s}
+.chapter:active{transform:scale(.985)}
+.chapter.soon{opacity:.9}
+.ch-top{display:flex;align-items:center;justify-content:space-between}
+.ch-em{font-size:30px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.28))}
+.ch-dates{font-size:11px;font-weight:700;background:rgba(255,255,255,.22);padding:4px 10px;border-radius:999px}
+.ch-title{font-family:var(--disp);font-weight:600;font-size:21px;margin-top:11px;line-height:1.1}
+.ch-vibe{font-size:12.5px;color:rgba(255,255,255,.92);margin-top:3px;line-height:1.35}
+.ch-foot{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.22)}
+.ch-status{font-size:12px;font-weight:600;color:rgba(255,255,255,.96)}
+.ov-map-wrap{border-radius:16px;overflow:hidden;box-shadow:0 12px 30px -18px rgba(20,15,40,.5)}
+#omap{height:236px;background:#cfe0e6}
+.hdr-back{font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);padding:6px 13px;border-radius:999px;cursor:pointer}
+.app-hdr.crete{background:rgba(11,42,66,.92)}
+/* ===== crete leg ===== */
+.crete-hero{height:300px;background:linear-gradient(180deg,#0d3a5c 0%,#1577b0 42%,#2a8fb8 74%,#1f7fa8 100%)}
+.cr-base{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#eef6fb,#e2f1f6);border:1px solid #cfe6ee;border-radius:14px;padding:13px;margin-bottom:16px}
+.cr-base-em{font-size:26px}
+.cr-base-t{font-family:var(--disp);font-weight:600;font-size:15px}
+.cr-base-s{font-size:11.5px;color:var(--ink-soft);margin-top:1px}
+.cr-map-wrap{position:relative}
+#cmap{height:300px;border-radius:16px;background:#cfe0e6;box-shadow:0 12px 32px -18px rgba(20,40,60,.5);z-index:1}
+.cr-drive{font-weight:700;color:#1577b0;background:#e3f1f6;padding:2px 7px;border-radius:6px}
+.cr-drive-big{display:inline-block;font-size:13px;font-weight:700;color:#1577b0;background:#e3f1f6;padding:6px 13px;border-radius:999px;margin-top:12px}
+.cr-heart{flex:0 0 auto;align-self:center;font-size:21px;line-height:1;background:none;border:none;cursor:pointer;color:#cdbcc4;padding:6px 4px}
+.cr-heart.on{color:#e8503f}
+.cr-empty{text-align:center;color:var(--ink-faint);font-size:13px;font-style:italic;padding:22px 16px;margin-top:8px;background:var(--paper);border:1.5px dashed var(--line);border-radius:14px}
 @media(prefers-reduced-motion:reduce){.balloon{animation:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
-  <div class="screen active" id="weekScreen"></div>
+  <div class="screen active" id="overviewScreen"></div>
+  <div class="screen ahead" id="weekScreen"></div>
   <div class="screen ahead" id="dayScreen"></div>
+  <div class="screen ahead" id="creteScreen"></div>
   <div class="backdrop" id="backdrop" onclick="closeSheet()"></div>
   <div class="sheet" id="sheet"></div>
   <div class="detail-ov" id="detailOv"></div>
@@ -445,11 +483,12 @@ const STAY_SET=new Set([...HO_IDS,...AF_STAY,...HOME_TOWNS.map(t=>t.id)]);
 const EXPLORE_TABS=[['capp','🎈 Cappadocia'],['afyon','♨️ Afyon'],['road','🚗 On the road'],['home','🏡 Way home']];
 
 /* ===================== STATE ===================== */
-let state={flex:'home',itin:{},sleep:{}};
+let TRIP={view:'overview',roadtrip:{flex:'home',itin:{},sleep:{}},crete:{saved:[],day:{}}};
+let state=TRIP.roadtrip;   /* road-trip code uses state === TRIP.roadtrip */
 let activeDay='d3',sheetMode='act',sheetTab='browse',sheetFilter='All',selEmoji='📍',customN=0;
-let mapView='trip',detailId=null,detailStay=false,exploreRegion='capp',exploreFilter='All';
-const CTX={};   /* {overlay:{map,markers,lines}, inline:{...}} — two Leaflet instances */
-const LS='turkiye_plan_v1';
+let mapView='trip',detailId=null,detailStay=false,detailLeg='roadtrip',exploreRegion='capp',exploreFilter='All',creteFilter='';
+const CTX={};   /* leaflet instances: overlay, inline (roadtrip), over (overview), crete */
+const LS='turkiye_plan_v2';
 
 /* ===================== HELPERS ===================== */
 function dObj(id){return DAYS.find(d=>d.id===id)}
@@ -498,7 +537,7 @@ function renderWeek(){
     return `<div class="dcard ${kc}" onclick="showDay('${d.id}')"><div class="accent"></div><div class="inner">${inner}</div></div>`;
   }).join('');
   document.getElementById('weekScreen').innerHTML=`
-    <div class="app-hdr"><span class="brand"><span class="dot"></span>Türkiye · the two of us</span><span class="dates">31 Aug – 6 Sep</span></div>
+    <div class="app-hdr"><button class="hdr-back" onclick="goOverview()">‹ All chapters</button><span class="dates">🎈 Road trip · 31 Aug – 6 Sep</span></div>
     <div class="hero"><div class="sun"></div>${balloonsHTML()}
       <svg class="chimneys" viewBox="0 0 390 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M0 120 V70 Q14 40 28 70 V120 Z M40 120 V58 Q46 30 52 40 Q58 24 66 44 Q72 30 78 58 V120 Z M150 120 V64 Q160 34 170 64 V120 Z M300 120 V60 Q308 36 316 60 V120 Z" fill="#41264f" opacity=".85"/>
@@ -624,9 +663,10 @@ function renderSheet(){
 }
 
 /* ===================== DETAIL ===================== */
-function openDetail(id,asStay){detailId=id;detailStay=asStay;renderDetail();document.getElementById('detailOv').classList.add('open')}
+function openDetail(id,asStay,leg){detailLeg=leg||'roadtrip';detailId=id;detailStay=asStay;renderDetail();document.getElementById('detailOv').classList.add('open')}
 function closeDetail(){document.getElementById('detailOv').classList.remove('open')}
 function renderDetail(){
+  if(detailLeg==='crete')return renderCreteDetail();
   const p=P[detailId];if(!p)return;
   const stayMode=detailStay||isStayPlace(detailId);
   let pick;
@@ -725,24 +765,159 @@ function setMapView(v){mapView=v;renderMapTabs();document.getElementById('mapTit
 function openMap(v){document.getElementById('mapOv').classList.add('open');ensureCtx('overlay','lmap',true);mapView=v||'trip';renderMapTabs();setMapView(mapView);setTimeout(()=>{CTX.overlay.map.invalidateSize(false);paint(CTX.overlay,mapView)},150)}
 function closeMap(){document.getElementById('mapOv').classList.remove('open')}
 
+/* ===================== TRIP OVERVIEW ===================== */
+const CHAPTERS=[
+  {leg:'istanbul',title:'Istanbul',dates:'17–23 Aug',em:'🕌',vibe:'The city — bazaars, mosques & the Bosphorus',grad:['#143a52','#2b7d86'],status:'soon'},
+  {leg:'crete',title:'Crete',dates:'23–31 Aug',em:'🏖️',vibe:'The island — beaches, gorges & long lunches',grad:['#1577b0','#39bcc6'],status:'ready'},
+  {leg:'roadtrip',title:'Cappadocia road trip',dates:'31 Aug – 6 Sep',em:'🎈',vibe:'The road — hot springs & balloons at dawn',grad:['#bb554d','#f0a24a'],status:'ready'}
+];
+const ANCHORS={istanbul:[41.0082,28.9784],crete:[35.3667,24.4748],roadtrip:[38.6431,34.8285]};
+function legStatusText(leg){
+  if(leg==='roadtrip'){const n=DAYS.filter(d=>state.itin[d.id]&&state.itin[d.id].length).length;return n?`${n} day${n>1?'s':''} planned`:'Tap to plan →'}
+  if(leg==='crete'){const n=(TRIP.crete.saved||[]).length;return n?`${n} saved ♥`:'Tap to explore →'}
+  return 'Building this next ✨';
+}
+function renderOverview(){
+  const cards=CHAPTERS.map(c=>`<div class="chapter ${c.status}" style="--g1:${c.grad[0]};--g2:${c.grad[1]}" onclick="openLeg('${c.leg}')">
+    <div class="ch-top"><span class="ch-em">${c.em}</span><span class="ch-dates">${c.dates}</span></div>
+    <div class="ch-title">${c.title}</div><div class="ch-vibe">${c.vibe}</div>
+    <div class="ch-foot"><span class="ch-status">${c.status==='soon'?'✨ Coming next':legStatusText(c.leg)}</span></div></div>`).join('');
+  document.getElementById('overviewScreen').innerHTML=`
+    <div class="ov-hero"><div class="ov-hero-bg"></div>
+      <div class="ov-copy"><div class="eyebrow">17 Aug – 6 Sep · the two of us</div>
+        <h1>Three weeks,<br><em>one long summer</em></h1>
+        <p class="sub">A city, an island, and a road trip home — three chapters, each planned its own way. Pick one and let's wander. 🤍</p></div></div>
+    <div class="ov-body">
+      <div class="section-eyebrow"><span class="k">Our three chapters</span><span class="ln"></span></div>
+      ${cards}
+      <div class="section-eyebrow" style="margin-top:24px"><span class="k">The whole journey</span><span class="ln"></span></div>
+      <div class="ov-map-wrap"><div id="omap"></div></div>
+      <div class="tease-row" style="margin-top:16px"><div class="tease share" style="flex:1" onclick="openShare()"><span class="ic">🔗</span><div class="lb">Share everything</div><div class="ht">One link — all three chapters</div></div></div>
+    </div>`;
+  if(CTX.over){try{CTX.over.map.remove()}catch(e){}CTX.over=null}
+  const ctx=ensureCtx('over','omap',true);
+  setTimeout(()=>{ctx.map.invalidateSize(false);paintOverview(ctx)},150);
+}
+function paintOverview(ctx){
+  ctx.markers.clearLayers();ctx.lines.clearLayers();
+  const ist=ANCHORS.istanbul,cre=ANCHORS.crete,cap=ANCHORS.roadtrip;
+  L.polyline([ist,cre],{color:'#2b7d86',weight:3,dashArray:'3 8'}).addTo(ctx.lines);
+  L.polyline([ist,cap],{color:'#ff6b5a',weight:3.5}).addTo(ctx.lines);
+  const mk=(ll,color,em,label)=>L.circleMarker(ll,{radius:9,color:'#fff',weight:2,fillColor:color,fillOpacity:.97}).addTo(ctx.markers).bindTooltip(`${em} ${label}`,{direction:'top',offset:[0,-4]});
+  mk(ist,'#2b7d86','🕌','Istanbul');mk(cre,'#1577b0','🏖️','Crete · Rethymno');mk(cap,'#ff6b5a','🎈','Cappadocia');
+  const pts=[ist,cre,cap];const doFit=()=>{ctx.map.invalidateSize(false);ctx.map.fitBounds(L.latLngBounds(pts),{padding:[36,36],maxZoom:7,animate:false})};
+  doFit();setTimeout(doFit,190);
+}
+function showScreen(id){['overviewScreen','weekScreen','dayScreen','creteScreen'].forEach(s=>{const el=document.getElementById(s);if(el)el.className='screen '+(s===id?'active':'ahead')})}
+function goOverview(){TRIP.view='overview';renderOverview();showScreen('overviewScreen');save()}
+function openLeg(leg){
+  if(leg==='istanbul'){toast('Istanbul — building this chapter next ✨');return}
+  TRIP.view=leg;
+  if(leg==='roadtrip'){renderWeek();showScreen('weekScreen')}
+  else if(leg==='crete'){renderCrete();showScreen('creteScreen')}
+  save();
+}
+
+/* ===================== CRETE LEG ===================== */
+const CRETE_BASE={name:'Rethymno',lat:35.3667,lng:24.4748};
+const CRGRAD={beach:['#3fc0cf','#1577b0'],gorge:['#7cc47a','#3a9b6e'],town:['#f0b35a','#d98a2a'],history:['#bda4ec','#6a4fb3'],food:['#ff8f6e','#ff5a7a'],view:['#ffd27a','#f6a83f']};
+const CR_CATS=[['All',''],['🏖️ Beaches','beach'],['🥾 Gorges','gorge'],['🏘️ Towns','town'],['🏛️ History','history'],['🍴 Food','food'],['🌅 Views','view']];
+const CR={"cr_rethymno_oldtown":{"name": "Rethymno Old Town", "cat": "town", "region": "near", "mins": 0, "r": "4.8", "pill": "Home base", "bl": "Our home base — lose yourselves in lanes of faded Venetian mansions and Ottoman arches, ending at the little lighthouse harbour for an evening drink.", "lat": 35.3667, "lng": 24.4748, "em": "🏘️"},"cr_fortezza":{"name": "Fortezza of Rethymno", "cat": "view", "region": "near", "mins": 5, "r": "4.5", "pill": "Sunset walls", "bl": "Walk the ramparts of the huge Venetian fortress at golden hour, the whole old town and the Cretan Sea glowing beneath you.", "lat": 35.3711, "lng": 24.4705, "em": "🌅"},"cr_preveli":{"name": "Preveli Beach", "cat": "beach", "region": "south", "mins": 50, "r": "4.6", "pill": "Palm river", "bl": "Hike down to where a palm-lined river meets the sea, then float up the cool freshwater stream hand in hand under the palms.", "lat": 35.1525, "lng": 24.4779, "em": "🌴"},"cr_balos":{"name": "Balos Lagoon", "cat": "beach", "region": "west", "mins": 150, "r": "4.7", "pill": "Turquoise lagoon", "bl": "A long but unforgettable run west to a shallow, dreamlike turquoise lagoon around a wild headland. Go early and make a full day of it.", "lat": 35.5947, "lng": 23.5872, "em": "🏝️"},"cr_elafonissi":{"name": "Elafonissi Beach", "cat": "beach", "region": "west", "mins": 150, "r": "4.6", "pill": "Pink sand", "bl": "Wade across a warm, knee-deep channel to a nature reserve of pink-tinged sand and lagoon-calm water at Crete's far southwest tip.", "lat": 35.2716, "lng": 23.5392, "em": "🌸"},"cr_triopetra":{"name": "Triopetra Beach", "cat": "beach", "region": "south", "mins": 60, "r": "4.7", "pill": "Sunset rocks", "bl": "A wide, wild south-coast beach named for three great rocks rising from the sea. Stay for one of Crete's best sunsets and a seafood dinner.", "lat": 35.1189, "lng": 24.5475, "em": "🌇"},"cr_damnoni":{"name": "Damnoni Beach", "cat": "beach", "region": "south", "mins": 45, "r": "4.5", "pill": "Clear coves", "bl": "An easy-reach south-coast favourite near Plakias with soft sand and brilliantly clear water, plus quieter little coves around the rocks.", "lat": 35.1875, "lng": 24.4036, "em": "🏖️"},"cr_agios_pavlos":{"name": "Agios Pavlos", "cat": "beach", "region": "south", "mins": 60, "r": "4.6", "pill": "Hidden bay", "bl": "A tiny, wild horseshoe bay backed by towering dunes. Clamber over the ridge to the cove beyond for sunset swims away from the crowds.", "lat": 35.1086, "lng": 24.6286, "em": "🌊"},"cr_bali":{"name": "Bali Beaches", "cat": "beach", "region": "central", "mins": 30, "r": "4.4", "pill": "Sheltered bays", "bl": "A cluster of sheltered little coves between headlands, with calm clear water and easygoing tavernas right above the sand.", "lat": 35.4108, "lng": 24.7836, "em": "🐠"},"cr_samaria":{"name": "Samaria Gorge", "cat": "gorge", "region": "west", "mins": 150, "r": "4.8", "pill": "The big hike", "bl": "Europe's longest gorge: a once-in-a-trip 16km descent through soaring cliffs and the famous Iron Gates to the Libyan Sea. Take the organised bus-and-ferry.", "lat": 35.2722, "lng": 23.9586, "em": "🥾"},"cr_imbros":{"name": "Imbros Gorge", "cat": "gorge", "region": "west", "mins": 70, "r": "4.7", "pill": "Easy gorge", "bl": "A gentler 8km walk through narrow, dramatic rock corridors if Samaria feels too much — downhill almost all the way to a taverna lunch.", "lat": 35.2719, "lng": 24.1492, "em": "🌿"},"cr_kourtaliotiko":{"name": "Kourtaliotiko Gorge", "cat": "gorge", "region": "south", "mins": 40, "r": "4.7", "pill": "Waterfall pools", "bl": "Drive through a sheer canyon, then step down to a thundering waterfall and cold turquoise pools you can swim in — right on the way to Preveli.", "lat": 35.2058, "lng": 24.4639, "em": "💦"},"cr_chania":{"name": "Chania Old Town", "cat": "town", "region": "west", "mins": 60, "r": "4.8", "pill": "Venetian harbour", "bl": "Crete's most romantic town: a pastel Venetian harbour ringed with cafes, a lighthouse walk and a tangle of lanes made for an evening stroll.", "lat": 35.5175, "lng": 24.0181, "em": "⛵"},"cr_argyroupoli":{"name": "Argyroupoli Springs", "cat": "town", "region": "near", "mins": 30, "r": "4.6", "pill": "Springs village", "bl": "A green hillside village where icy spring water gushes through old watermills and under plane trees. Lunch among the cascades is blissfully cool.", "lat": 35.2858, "lng": 24.3439, "em": "🍃"},"cr_spili":{"name": "Spili", "cat": "town", "region": "south", "mins": 30, "r": "4.7", "pill": "Lion fountain", "bl": "A leafy mountain village whose square has a Venetian fountain of 25 stone lion heads spouting cold spring water. A lovely coffee stop.", "lat": 35.2156, "lng": 24.5333, "em": "⛲"},"cr_margarites":{"name": "Margarites", "cat": "town", "region": "near", "mins": 25, "r": "4.6", "pill": "Pottery village", "bl": "A tiny artisan village on a hillside, famous for its potters. Browse the workshops, then sip a coffee over the olive groves.", "lat": 35.3097, "lng": 24.6431, "em": "🏺"},"cr_panormo":{"name": "Panormo", "cat": "town", "region": "central", "mins": 25, "r": "4.6", "pill": "Fishing village", "bl": "A small, low-key seaside village with a sandy bay and tavernas around a little harbour. An easy, unhurried half-day by the water.", "lat": 35.4192, "lng": 24.6911, "em": "⚓"},"cr_knossos":{"name": "Palace of Knossos", "cat": "history", "region": "central", "mins": 75, "r": "4.5", "pill": "Minoan palace", "bl": "Wander the labyrinthine ruins of Europe's oldest city and the legendary palace of the Minotaur. Go early to beat the heat and the buses.", "lat": 35.298, "lng": 25.1632, "em": "🏛️"},"cr_arkadi":{"name": "Arkadi Monastery", "cat": "history", "region": "near", "mins": 30, "r": "4.7", "pill": "Cretan icon", "bl": "A beautiful 16th-century monastery in the hills and a powerful symbol of Cretan freedom — the ornate facade and quiet courtyards are deeply moving.", "lat": 35.3097, "lng": 24.6286, "em": "⛪"},"cr_spinalonga":{"name": "Spinalonga Island", "cat": "history", "region": "central", "mins": 120, "r": "4.6", "pill": "Fortress island", "bl": "A short boat ride to a haunting Venetian fortress and former leper colony — an evocative, story-rich day paired with pretty Elounda and Agios Nikolaos.", "lat": 35.2986, "lng": 25.7372, "em": "🏰"},"cr_frangokastello":{"name": "Frangokastello", "cat": "history", "region": "south", "mins": 70, "r": "4.5", "pill": "Seaside castle", "bl": "A square Venetian castle standing alone above a shallow, sandy beach on the Libyan coast. A quick, atmospheric stop paired with a long warm swim.", "lat": 35.1786, "lng": 24.2347, "em": "🏯"},"cr_avli":{"name": "Avli", "cat": "food", "region": "near", "mins": 5, "r": "4.6", "pill": "Garden dining", "bl": "The most enchanting garden in the old town: bougainvillaea, candlelight and refined Cretan cooking. The spot to book for a special dinner together.", "lat": 35.3675, "lng": 24.4761, "em": "🍷"},"cr_othonas":{"name": "Othonas Taverna", "cat": "food", "region": "near", "mins": 5, "r": "4.7", "pill": "Cretan classics", "bl": "A beloved family-run taverna on an old-town square: lamb kleftiko, big mezze and local wine, with tables out under the stars.", "lat": 35.3681, "lng": 24.4742, "em": "🍽️"},"cr_ntounias":{"name": "Ntounias (Drakona)", "cat": "food", "region": "west", "mins": 65, "r": "4.7", "pill": "Slow food", "bl": "A pilgrimage-worthy mountain taverna near Chania cooking organic Cretan dishes in clay pots over wood fire. Rustic, soulful and unforgettable.", "lat": 35.4356, "lng": 23.9819, "em": "🥘"},"cr_goules":{"name": "Taverna Goules", "cat": "food", "region": "near", "mins": 25, "r": "4.6", "pill": "Mountain taverna", "bl": "Up in a quiet village 20 minutes from town, serving creative Cretan plates from local produce, with valley views and proper hospitality.", "lat": 35.2786, "lng": 24.5089, "em": "🐐"},"cr_andreas":{"name": "Taverna Andreas", "cat": "food", "region": "near", "mins": 15, "r": "4.7", "pill": "Authentic Cretan", "bl": "A traditional taverna with roots back to 1937 just outside Rethymno, keeping old recipes and village warmth alive. A relaxed, tasty escape.", "lat": 35.3306, "lng": 24.5128, "em": "🧆"}};
+const CR_ORDER=["cr_rethymno_oldtown", "cr_fortezza", "cr_preveli", "cr_balos", "cr_elafonissi", "cr_triopetra", "cr_damnoni", "cr_agios_pavlos", "cr_bali", "cr_samaria", "cr_imbros", "cr_kourtaliotiko", "cr_chania", "cr_argyroupoli", "cr_spili", "cr_margarites", "cr_panormo", "cr_knossos", "cr_arkadi", "cr_spinalonga", "cr_frangokastello", "cr_avli", "cr_othonas", "cr_ntounias", "cr_goules", "cr_andreas"];
+function cgrad(cat){const c=CRGRAD[cat]||['#3fc0cf','#1577b0'];return `linear-gradient(145deg,${c[0]},${c[1]})`}
+function ccol(cat){return (CRGRAD[cat]||['#1577b0'])[0]}
+function crMaps(id){const p=CR[id];if(!p)return '#';return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+', Crete, Greece')}`}
+function crMins(m){return m===0?'right here in Rethymno':`≈ ${m<60?m+' min':(m/60).toFixed(m%60?1:0)+' hr'} from Rethymno`}
+function crChip(m){return m===0?'base':(m<60?m+'m':(m/60).toFixed(1).replace('.0','')+'h')}
+function crSaved(id){return (TRIP.crete.saved||[]).includes(id)}
+function toggleCrSave(id){const a=TRIP.crete.saved,i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);save();
+  const c=document.getElementById('creteContent');if(c)c.innerHTML=creteContentHTML();
+  if(detailOpen()&&detailLeg==='crete')renderDetail();paintCrete();
+  toast(i>=0?'Removed from shortlist':'Saved to shortlist <span class="tk">♥</span>')}
+function setCreteFilter(f){creteFilter=f;const c=document.getElementById('creteContent');if(c)c.innerHTML=creteContentHTML()}
+function crCard(id){const p=CR[id],sv=crSaved(id);
+  return `<div class="icard" onclick="openDetail('${id}',false,'crete')"><div class="ic-cover" style="background:${cgrad(p.cat)}">${p.em}</div>
+    <div class="ic-inf"><div class="ic-name">${p.name}</div><div class="ic-det"><span class="ic-rat">${p.r} ★</span><span class="cr-drive">🚗 ${crChip(p.mins)}</span><span class="ic-pill">${p.pill}</span></div><div class="ic-bl">${p.bl}</div></div>
+    <button class="cr-heart ${sv?'on':''}" onclick="event.stopPropagation();toggleCrSave('${id}')">${sv?'♥':'♡'}</button></div>`}
+function creteContentHTML(){
+  const cats=CR_CATS.filter(c=>c[1]===''||CR_ORDER.some(id=>CR[id].cat===c[1]));
+  let ids=CR_ORDER.slice();if(creteFilter)ids=ids.filter(id=>CR[id].cat===creteFilter);
+  ids.sort((a,b)=>CR[a].mins-CR[b].mins);
+  const filters=`<div class="exp-filters">${cats.map(c=>`<button class="fchip ${c[1]===creteFilter?'on':''}" onclick="setCreteFilter('${c[1]}')">${c[0]}</button>`).join('')}</div>`;
+  const saved=(TRIP.crete.saved||[]).filter(id=>CR[id]).sort((a,b)=>CR[a].mins-CR[b].mins);
+  const savedHTML=saved.length?`<div class="section-eyebrow" style="margin-top:26px"><span class="k">Your shortlist · ${saved.length} ♥</span><span class="ln"></span></div>${saved.map(crCard).join('')}`:`<div class="cr-empty">Tap the ♡ on anything you'd love to do — your shortlist gathers here.</div>`;
+  return `<div class="section-eyebrow"><span class="k">Explore Crete</span><span class="ln"></span></div>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin:-4px 2px 12px;line-height:1.45">Sorted by how close they are to Rethymno. Tap ♡ to shortlist, or a card to read more & open in Maps.</p>
+    ${filters}<div style="margin-top:12px">${ids.map(crCard).join('')}</div>${savedHTML}`;
+}
+function renderCrete(){
+  const scr=document.getElementById('creteScreen');
+  if(!document.getElementById('creteContent')){
+    scr.innerHTML=`<div class="app-hdr crete"><button class="hdr-back" onclick="goOverview()">‹ All chapters</button><span class="dates">🏖️ Crete · 23–31 Aug</span></div>
+      <div class="cr-scroll">
+        <div class="hero crete-hero">${creteHeroSVG()}<div class="hero-copy"><div class="eyebrow">8 days · based in Rethymno</div><h1>Crete, <em>slow &amp; sunlit</em></h1><p class="sub">Where we sleep is sorted — now it's all sea, gorges and long lunches. Save what calls to you; the drive from Rethymno is on every card. 🤍</p></div></div>
+        <div class="week-body">
+          <div class="cr-base"><div class="cr-base-em">🏡</div><div><div class="cr-base-t">Based in Rethymno</div><div class="cr-base-s">Venetian old town · everything's measured from here</div></div></div>
+          <div class="cr-map-wrap"><div class="dmap-cap"><span>📍 Crete, from Rethymno</span><span class="hint">tap a pin</span></div><div id="cmap"></div></div>
+          <div id="creteContent"></div>
+        </div>
+      </div>`;
+  }
+  document.getElementById('creteContent').innerHTML=creteContentHTML();
+  const ctx=ensureCtx('crete','cmap',true);
+  setTimeout(()=>{ctx.map.invalidateSize(false);paintCrete()},140);
+}
+function paintCrete(){const ctx=CTX.crete;if(!ctx)return;ctx.markers.clearLayers();ctx.lines.clearLayers();
+  L.circleMarker([CRETE_BASE.lat,CRETE_BASE.lng],{radius:10,color:'#fff',weight:3,fillColor:'#e8503f',fillOpacity:1}).addTo(ctx.markers).bindTooltip('🏡 Rethymno · our base',{direction:'top',offset:[0,-4]});
+  CR_ORDER.forEach(id=>{if(id==='cr_rethymno_oldtown')return;const p=CR[id],sv=crSaved(id);
+    const m=L.circleMarker([p.lat,p.lng],{radius:sv?8:6,color:'#fff',weight:2,fillColor:sv?ccol(p.cat):'#9fb0c0',fillOpacity:sv?.97:.82}).addTo(ctx.markers);
+    m.bindPopup(`<div class="pop"><h4>${p.em} ${p.name}</h4><div class="pm">🚗 ${crMins(p.mins)} · ${p.r} ★</div><p>${p.bl}</p><div class="pa"><a href="${crMaps(id)}" target="_blank" rel="noopener">↗ Maps</a><button class="pa-add" style="${sv?'':'background:#1577b0;border-color:#1577b0'}" onclick="toggleCrSave('${id}')">${sv?'♥ Saved':'♡ Save'}</button></div></div>`,{maxWidth:284,minWidth:196});
+    m.bindTooltip(`${p.em} ${p.name}`,{direction:'top',offset:[0,-4]})});
+  const pts=CR_ORDER.map(id=>[CR[id].lat,CR[id].lng]).concat([[CRETE_BASE.lat,CRETE_BASE.lng]]);
+  const doFit=()=>{ctx.map.invalidateSize(false);ctx.map.fitBounds(L.latLngBounds(pts),{padding:[24,24],maxZoom:11,animate:false})};
+  doFit();setTimeout(doFit,180);
+}
+function creteHeroSVG(){return `<div style="position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:300px;height:300px;background:radial-gradient(circle,rgba(255,246,205,.95),rgba(255,224,150,0) 64%);pointer-events:none"></div>
+  <svg class="balloon" style="top:20%;left:16%;width:30px;animation-duration:13s" viewBox="0 0 40 30"><path d="M2 14 Q12 2 20 14 Q28 2 38 14 L38 16 Q28 6 20 16 Q12 6 2 16 Z" fill="rgba(255,255,255,.85)"/></svg>
+  <svg class="balloon" style="top:30%;left:70%;width:24px;animation-delay:1.5s;animation-duration:11s" viewBox="0 0 40 30"><path d="M2 14 Q12 2 20 14 Q28 2 38 14 L38 16 Q28 6 20 16 Q12 6 2 16 Z" fill="rgba(255,255,255,.7)"/></svg>
+  <svg style="position:absolute;left:0;right:0;bottom:-1px;width:100%;height:74px" viewBox="0 0 390 74" preserveAspectRatio="none"><path d="M0 74 V42 Q97 22 195 42 T390 42 V74Z" fill="rgba(255,255,255,.45)"/><path d="M0 74 V54 Q97 36 195 54 T390 54 V74Z" fill="rgba(255,255,255,.8)"/></svg>`}
+function renderCreteDetail(){const p=CR[detailId];if(!p)return;const sv=crSaved(detailId);
+  document.getElementById('detailOv').innerHTML=`
+    <button class="dt-back" onclick="closeDetail()">‹</button><span class="dt-pill">${p.pill}</span>
+    <div class="dt-scroll"><div class="dt-cover" style="background:${cgrad(p.cat)}"><div class="glow"></div><span class="em">${p.em}</span></div>
+      <div class="dt-body"><div class="dt-name">${p.name}</div>
+        <div class="dt-meta"><span class="dt-rat">${p.r} ★</span><span class="dt-cat">${({beach:'beach',gorge:'gorge & hike',town:'town & village',history:'history',food:'taverna',view:'viewpoint'})[p.cat]||p.cat}</span></div>
+        <div class="cr-drive-big">🚗 ${crMins(p.mins)}</div>
+        <div class="dt-bl">${p.bl}</div>
+        <a class="dt-gmaps" href="${crMaps(detailId)}" target="_blank" rel="noopener"><span class="gi">📍</span><span class="gt"><span class="g1">Open in Google Maps</span><span class="g2">Photos, reviews, hours & directions</span></span><span class="ga">↗</span></a>
+      </div></div>
+    <div class="dt-foot"><button class="dt-primary ${sv?'done':'stay'}" onclick="toggleCrSave('${detailId}')">${sv?'♥ Saved to your shortlist — tap to remove':'♡ Save to our Crete shortlist'}</button></div>`;
+}
+
 /* ===================== SHARE + PERSISTENCE ===================== */
-function save(){state.saved=undefined;try{localStorage.setItem(LS,JSON.stringify({flex:state.flex,itin:state.itin,sleep:state.sleep,custom:dumpCustom()}))}catch(e){}}
 function dumpCustom(){const o={};Object.keys(P).forEach(id=>{if(id.startsWith('cu'))o[id]=P[id]});return o}
-function encState(){return btoa(unescape(encodeURIComponent(JSON.stringify({flex:state.flex,itin:state.itin,sleep:state.sleep,custom:dumpCustom()}))))}
+function serialize(){return {v:2,view:TRIP.view,roadtrip:{flex:state.flex,itin:state.itin,sleep:state.sleep,custom:dumpCustom()},crete:{saved:TRIP.crete.saved,day:TRIP.crete.day}}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(serialize()))}catch(e){}}
+function encState(){return btoa(unescape(encodeURIComponent(JSON.stringify(serialize()))))}
 function decState(s){return JSON.parse(decodeURIComponent(escape(atob(s))))}
 function shareLink(){return location.origin+location.pathname+'#p='+encState()}
 function openShare(){document.getElementById('shareUrl').textContent=shareLink();document.getElementById('shareModal').classList.add('open')}
 function closeShare(){document.getElementById('shareModal').classList.remove('open')}
 function copyShare(){const u=shareLink();if(navigator.clipboard)navigator.clipboard.writeText(u).catch(()=>{});toast('Link copied <span class="tk">✓</span>');closeShare()}
-function nativeShare(){const u=shareLink();if(navigator.share)navigator.share({title:'Türkiye, the two of us',text:'Our trip plan 🤍',url:u}).catch(()=>{});else copyShare()}
+function nativeShare(){const u=shareLink();if(navigator.share)navigator.share({title:'Our summer, the two of us',text:'Istanbul · Crete · Cappadocia 🤍',url:u}).catch(()=>{});else copyShare()}
 function applyState(s){state={flex:(s&&s.flex==='cappadocia')?'cappadocia':'home',itin:{},sleep:{}};
   if(s&&s.custom)Object.keys(s.custom).forEach(id=>{P[id]=s.custom[id];const n=parseInt(id.slice(2));if(n>customN)customN=n});
-  DAYS.forEach(d=>{state.itin[d.id]=(s&&s.itin&&Array.isArray(s.itin[d.id]))?s.itin[d.id].filter(x=>P[x]):[];state.sleep[d.id]=(s&&s.sleep&&P[s.sleep[d.id]])?s.sleep[d.id]:''})}
+  DAYS.forEach(d=>{state.itin[d.id]=(s&&s.itin&&Array.isArray(s.itin[d.id]))?s.itin[d.id].filter(x=>P[x]):[];state.sleep[d.id]=(s&&s.sleep&&P[s.sleep[d.id]])?s.sleep[d.id]:''});
+  TRIP.roadtrip=state}
 function init(){
   let loaded=null;
   if(location.hash.indexOf('#p=')===0){try{loaded=decState(location.hash.slice(3))}catch(e){}}
   if(!loaded){try{const r=localStorage.getItem(LS);if(r)loaded=JSON.parse(r)}catch(e){}}
-  applyState(loaded||{});save();renderWeek();
+  loaded=loaded||{};
+  applyState(loaded.roadtrip||loaded);
+  TRIP.crete=Object.assign({saved:[],day:{}},loaded.crete||{});
+  if(!Array.isArray(TRIP.crete.saved))TRIP.crete.saved=[];
+  save();renderOverview();showScreen('overviewScreen');
   if(location.hash)history.replaceState(null,'',location.pathname);
 }
 window.addEventListener('load',init);
